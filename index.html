@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>El Secreto del Medievo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&display=swap');
+
+  :root {
+    --aoe-gold: #FFD700;
+    --aoe-gold-light: #FFEFA6;
+    --aoe-gold-dark: #B8860B;
+    --aoe-bronze: #8C6239;
+    --aoe-crimson: #800000;
+    --aoe-crimson-light: #B22222;
+    --aoe-crimson-dark: #4A0000;
+    --aoe-dark-stone: #24211E;
+    --aoe-light-stone: #3D352E;
+    --aoe-parchment: #F2E3C6;
+    --aoe-parchment-dark: #D9C59E;
+    --aoe-ink: #1B130B;
+    --aoe-green: #2E8B57;
+    --aoe-green-light: #3CB371;
+    --shadow-heavy: 0px 8px 16px rgba(0,0,0,0.6);
+  }
+
+  * { 
+    box-sizing: border-box; 
+    margin: 0; 
+    padding: 0; 
+    -webkit-tap-highlight-color: transparent; 
+  }
+
+  body {
+    background: #0E0D0C;
+    background-image: radial-gradient(circle, #221D1A 0%, #080706 100%);
+    font-family: 'Crimson Pro', Georgia, serif;
+    color: var(--aoe-ink);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 460px;
+    min-height: 90vh;
+    background: var(--aoe-parchment);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    border: 6px double var(--aoe-gold-dark);
+    box-shadow: var(--shadow-heavy);
+    border-radius: 4px;
+  }
+
+  /* Textura de mapa pergamino antiguo */
+  .app::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: 
+      radial-gradient(circle at 50% 50%, rgba(217, 197, 158, 0.15), rgba(27, 19, 11, 0.05)),
+      repeating-linear-gradient(0deg, transparent, transparent 26px, rgba(139,105,20,0.03) 26px, rgba(139,105,20,0.03) 27px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .screen { 
+    display: none; 
+    flex-direction: column; 
+    flex: 1; 
+    position: relative; 
+    z-index: 1; 
+  }
+  
+  .screen.active { 
+    display: flex; 
+  }
+
+  .header-band {
+    background: linear-gradient(180deg, var(--aoe-dark-stone) 0%, #151311 100%);
+    padding: 20px 15px;
+    text-align: center;
+    border-bottom: 3px solid var(--aoe-gold-dark);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+    position: relative;
+  }
+
+  /* Remaches metálicos en las esquinas de la cabecera */
+  .header-band::before, .header-band::after {
+    content: '⚙';
+    color: var(--aoe-gold-dark);
+    position: absolute;
+    bottom: 6px;
+    font-size: 8px;
+    opacity: 0.7;
+  }
+  .header-band::before { left: 8px; }
+  .header-band::after { right: 8px; }
+
+  .header-band .title {
+    font-family: 'Cinzel', serif;
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--aoe-gold);
+    letter-spacing: 0.08em;
+    text-shadow: 2px 2px 4px #000;
+    text-transform: uppercase;
+  }
+
+  /* HUD Superior de Campaña */
+  .hud-panel {
+    background: linear-gradient(90deg, #2E2722 0%, #1F1916 50%, #2E2722 100%);
+    border-bottom: 2px solid var(--aoe-gold-dark);
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    color: var(--aoe-gold-light);
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+    z-index: 10;
+  }
+
+  .hud-score { 
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .hud-score span {
+    color: var(--aoe-gold);
+    font-size: 13px;
+  }
+
+  .hud-inventory-preview { 
+    display: flex; 
+    gap: 6px; 
+    align-items: center; 
+  }
+  
+  /* Escudos de progreso del HUD */
+  .hud-shield { 
+    width: 22px; 
+    height: 24px; 
+    background: #4A443F; 
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    border: 1px solid #111;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: bold;
+    color: #888;
+    transition: all 0.4s ease;
+  }
+  
+  .hud-shield.earned { 
+    background: linear-gradient(135deg, var(--aoe-crimson) 0%, var(--aoe-crimson-dark) 100%);
+    color: var(--aoe-gold);
+    border: 1px solid var(--aoe-gold);
+    box-shadow: 0 0 6px var(--aoe-gold);
+  }
+
+  .splash-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 20px;
+    gap: 20px;
+  }
+
+  .crest-shield {
+    width: 100px;
+    height: 110px;
+    background: linear-gradient(135deg, var(--aoe-crimson) 0%, var(--aoe-crimson-dark) 100%);
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    border: 3px solid var(--aoe-gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    box-shadow: var(--shadow-heavy);
+    margin-bottom: 10px;
+    position: relative;
+  }
+
+  .crest-shield::after {
+    content: '';
+    position: absolute;
+    width: 4px;
+    height: 100%;
+    background: rgba(255, 215, 0, 0.3);
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .splash-desc {
+    font-size: 16px;
+    color: var(--aoe-ink);
+    text-align: center;
+    line-height: 1.6;
+    max-width: 320px;
+    font-weight: 600;
+  }
+
+  .mode-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: 290px;
+    margin-top: 10px;
+  }
+
+  /* Botones estilo Estandarte de Batalla */
+  .btn-aoe {
+    background: linear-gradient(180deg, var(--aoe-crimson-light) 0%, var(--aoe-crimson) 100%);
+    color: var(--aoe-gold-light);
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 15px 20px;
+    border: 2px solid var(--aoe-gold);
+    border-radius: 3px;
+    cursor: pointer;
+    text-shadow: 1px 1px 2px #000;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.2);
+    text-transform: uppercase;
+    transition: all 0.1s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  
+  .btn-aoe:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 3px rgba(0,0,0,0.4);
+    background: var(--aoe-crimson-dark);
+  }
+
+  .btn-aoe-secondary {
+    background: linear-gradient(180deg, var(--aoe-light-stone) 0%, var(--aoe-dark-stone) 100%);
+    color: #CCC;
+    border: 1px solid var(--aoe-bronze);
+  }
+
+  .pwd-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+    gap: 20px;
+  }
+  .pwd-icon { font-size: 54px; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.3)); }
+  .pwd-title { font-family: 'Cinzel', serif; font-size: 18px; font-weight: bold; color: var(--aoe-crimson-dark); }
+  .pwd-input {
+    width: 100%;
+    max-width: 280px;
+    padding: 12px 16px;
+    font-family: 'Crimson Pro', serif;
+    font-size: 16px;
+    background: var(--aoe-parchment-dark);
+    border: 2px solid var(--aoe-bronze);
+    border-radius: 3px;
+    color: var(--aoe-ink);
+    text-align: center;
+    outline: none;
+    font-weight: bold;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+  }
+  .pwd-input:focus { border-color: var(--aoe-crimson); }
+  .pwd-error { font-size: 14px; color: var(--aoe-crimson-light); font-weight: bold; display: none; }
+  .pwd-error.visible { display: block; }
+  .pwd-back { font-size: 14px; color: var(--aoe-bronze); cursor: pointer; text-decoration: underline; background: none; border: none; font-family: 'Cinzel', serif; font-weight: bold; }
+
+  .station-header {
+    background: linear-gradient(180deg, var(--aoe-dark-stone) 0%, #12100F 100%);
+    padding: 15px 20px;
+    border-bottom: 3px solid var(--aoe-gold);
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+  }
+  .station-number {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--aoe-gold-light);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    opacity: 0.8;
+  }
+  .station-name {
+    font-family: 'Cinzel', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--aoe-gold);
+    text-shadow: 1px 1px 2px #000;
+  }
+  .station-progress { display: flex; gap: 8px; margin-top: 12px; }
+  .prog-dot {
+    height: 4px;
+    flex: 1;
+    border-radius: 1px;
+    background: #4A4035;
+    transition: background 0.3s;
+  }
+  .prog-dot.done { background: var(--aoe-gold); }
+  .prog-dot.active { background: var(--aoe-gold-light); }
+
+  .station-body {
+    flex: 1;
+    padding: 20px 20px 30px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .question-block { display: none; flex-direction: column; gap: 16px; animation: fadeIn 0.3s ease; }
+  .question-block.active { display: flex; }
+
+  .q-counter {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--aoe-bronze);
+    font-weight: 700;
+  }
+  .q-text {
+    font-size: 19px;
+    color: var(--aoe-ink);
+    line-height: 1.4;
+    font-weight: 700;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
+  
+  .option-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--aoe-parchment-dark);
+    border: 2px solid var(--aoe-bronze);
+    border-radius: 4px;
+    padding: 14px 16px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s ease;
+    width: 100%;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  
+  .option-btn:hover {
+    background: #E6D2AA;
+    border-color: var(--aoe-crimson);
+  }
+
+  .option-letter {
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--aoe-crimson-dark);
+    min-width: 24px;
+    height: 24px;
+    background: rgba(0,0,0,0.05);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(0,0,0,0.1);
+  }
+
+  .option-text {
+    font-size: 15px;
+    color: var(--aoe-ink);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  /* Estados de respuesta correctos e incorrectos */
+  .option-btn.correct {
+    background: #C8E6C9;
+    border-color: var(--aoe-green);
+  }
+  .option-btn.correct .option-letter {
+    background: var(--aoe-green);
+    color: white;
+  }
+  
+  .option-btn.wrong {
+    background: #FFCDD2;
+    border-color: var(--aoe-crimson);
+  }
+  .option-btn.wrong .option-letter {
+    background: var(--aoe-crimson);
+    color: white;
+  }
+
+  .teacher-hint {
+    display: none;
+    font-size: 11px;
+    font-style: italic;
+    color: var(--aoe-green);
+    margin-top: 2px;
+    font-weight: bold;
+  }
+  body.teacher-mode .teacher-hint { display: block; }
+  body.teacher-mode .option-btn.is-correct {
+    border-color: var(--aoe-green-light);
+    background: #E8F5E9;
+  }
+
+  /* Mensajes de retroalimentación */
+  .feedback-block {
+    display: none;
+    padding: 15px;
+    border-radius: 4px;
+    font-size: 15px;
+    line-height: 1.4;
+    font-weight: 600;
+    margin-top: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  
+  .feedback-block.correct-fb {
+    background: #E8F5E9;
+    color: var(--aoe-green);
+    border-left: 5px solid var(--aoe-green);
+  }
+  
+  .feedback-block.wrong-fb {
+    background: #FFEBEE;
+    color: var(--aoe-crimson-light);
+    border-left: 5px solid var(--aoe-crimson);
+  }
+  
+  .feedback-block.visible { display: block; }
+
+  .fragment-screen {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 25px 20px;
+    text-align: center;
+    gap: 15px;
+  }
+
+  .seal-icon { 
+    font-size: 56px; 
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3)); 
+  }
+
+  .word-reveal-label {
+    font-size: 11px;
+    font-family: 'Cinzel', serif;
+    letter-spacing: 0.15em;
+    color: var(--aoe-bronze);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    font-weight: bold;
+  }
+
+  .fragment-pieces {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 4px 0 12px 0;
+  }
+
+  /* Los escudos de recompensa */
+  .fragment-tile {
+    background: linear-gradient(135deg, var(--aoe-dark-stone) 0%, #12100F 100%);
+    color: var(--aoe-gold);
+    font-family: 'Cinzel', serif;
+    font-size: 24px;
+    font-weight: 900;
+    width: 52px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    border: 2px solid var(--aoe-gold-dark);
+    box-shadow: 0 4px 6px rgba(0,0,0,0.4);
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    text-shadow: 1px 2px 3px #000;
+  }
+
+  /* ⚔️ MEJORA CRÍTICA: Casillas ocultas sin letras en sombra para mantener el misterio */
+  .fragment-tile.hidden-box {
+    background: linear-gradient(135deg, var(--aoe-light-stone) 0%, #201D1B 100%);
+    color: #555;
+    border: 2px dashed #666;
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    box-shadow: none;
+    text-shadow: none;
+  }
+
+  .fragment-desc {
+    font-size: 15px;
+    color: var(--aoe-ink);
+    line-height: 1.5;
+    max-width: 320px;
+    font-style: italic;
+    font-weight: 600;
+  }
+
+  .collected-so-far {
+    background: var(--aoe-parchment-dark);
+    border: 2px solid var(--aoe-bronze);
+    border-radius: 4px;
+    padding: 12px;
+    width: 100%;
+    max-width: 340px;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.15);
+  }
+
+  .final-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 25px 20px;
+    text-align: center;
+    gap: 15px;
+  }
+
+  .final-icon { 
+    font-size: 64px; 
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4)); 
+  }
+  
+  .final-title {
+    font-family: 'Cinzel', serif;
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--aoe-crimson-dark);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .word-big {
+    font-family: 'Cinzel', serif;
+    font-size: 38px;
+    font-weight: 900;
+    color: var(--aoe-crimson);
+    letter-spacing: 0.1em;
+    text-shadow: 1px 1px 0 var(--aoe-gold), 2px 2px 0 var(--aoe-gold-dark);
+  }
+  
+  .word-latin {
+    font-family: 'Cinzel', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--aoe-bronze);
+    letter-spacing: 0.08em;
+    font-style: italic;
+    margin-top: 2px;
+  }
+
+  .meaning-block {
+    background: #EADCB9;
+    border: 2px solid var(--aoe-bronze);
+    border-left: 5px solid var(--aoe-crimson);
+    border-radius: 3px;
+    padding: 14px 16px;
+    text-align: left;
+    max-width: 340px;
+    width: 100%;
+  }
+  
+  .meaning-title {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--aoe-crimson-dark);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  
+  .meaning-row {
+    font-size: 15px;
+    color: var(--aoe-ink);
+    line-height: 1.5;
+    margin-bottom: 3px;
+  }
+  
+  .meaning-row strong {
+    color: var(--aoe-crimson-dark);
+  }
+
+  .final-desc {
+    font-size: 15px;
+    color: var(--aoe-ink);
+    line-height: 1.6;
+    max-width: 320px;
+    font-weight: 600;
+  }
+
+  .divider {
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--aoe-gold-dark), transparent);
+    margin: 8px 0;
+    width: 85%;
+    align-self: center;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="hud-panel" id="game-hud" style="display: none;">
+    <div class="hud-score">
+      ⚔️ Honor: <span id="hud-score-val">0</span> / 1200
+    </div>
+    <div class="hud-inventory-preview">
+      <div class="hud-shield" id="hud-dot-0" title="Estación 1">I</div>
+      <div class="hud-shield" id="hud-dot-1" title="Estación 2">II</div>
+      <div class="hud-shield" id="hud-dot-2" title="Estación 3">III</div>
+      <div class="hud-shield" id="hud-dot-3" title="Estación 4">IV</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PANTALLA INICIAL (SPLASH)
+  ══════════════════════════════ -->
+  <div class="screen active" id="screen-splash">
+    <div class="header-band">
+      <!-- MEJORA CRÍTICA: Se quitan las etiquetas accesorias, dejando solo ESCAPE ROOM -->
+      <div class="title">Escape Room</div>
+    </div>
+    <div class="splash-body">
+      <div class="crest-shield">🏰</div>
+      <div class="splash-desc">Cuatro estaciones. Doce retos. Conquista los fragmentos de la palabra oculta para cumplir tu misión.</div>
+      <div class="mode-btns">
+        <button class="btn-aoe" onclick="startStudent()">⚔️ &nbsp;Iniciar Campaña</button>
+        <button class="btn-aoe btn-aoe-secondary" onclick="showPassword()">🔑 &nbsp;Modo Docente</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PANTALLA DE ACCESO DOCENTE
+  ══════════════════════════════ -->
+  <div class="screen" id="screen-pwd">
+    <div class="header-band">
+      <div class="title">Maestro</div>
+    </div>
+    <div class="pwd-body">
+      <div class="pwd-icon">🔒</div>
+      <div class="pwd-title">Contraseña del Reino</div>
+      <input class="pwd-input" type="password" id="pwd-input" placeholder="Escribe el pergamino clave" onkeydown="if(event.key==='Enter')checkPwd()">
+      <div class="pwd-error" id="pwd-error">Clave errónea. ¡Prueba otra vez!</div>
+      <button class="btn-aoe" onclick="checkPwd()" style="width:100%; max-width:280px;">Conceder acceso</button>
+      <button class="pwd-back" onclick="goSplash()">← Volver al mapa</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PANTALLA DE ESTACIÓN (DINÁMICA)
+  ══════════════════════════════ -->
+  <div class="screen" id="screen-station">
+    <div class="station-header">
+      <div class="station-number" id="st-number"></div>
+      <div class="station-name" id="st-name"></div>
+      <div class="station-progress" id="st-progress"></div>
+    </div>
+    <div class="station-body" id="station-body"></div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PANTALLA DE REVELACIÓN DE FRAGMENTO
+  ══════════════════════════════ -->
+  <div class="screen" id="screen-fragment">
+    <div class="header-band">
+      <div class="title">Estación Conquistada</div>
+    </div>
+    <div class="fragment-screen">
+      <div class="seal-icon">📜</div>
+      <div class="fragment-desc" id="fr-desc" style="font-weight:bold; color:var(--aoe-crimson-dark);"></div>
+
+      <div>
+        <div class="word-reveal-label">Escribas en Español</div>
+        <div class="fragment-pieces" id="fr-es-tiles"></div>
+      </div>
+      <div>
+        <div class="word-reveal-label">Escribas en Latín</div>
+        <div class="fragment-pieces" id="fr-la-tiles"></div>
+      </div>
+
+      <div class="collected-so-far">
+        <div class="collected-label" style="font-family:'Cinzel',serif; font-size:10px; font-weight:700; color:var(--aoe-crimson);">Cofre de Fragmentos Obtenidos</div>
+        <div class="collected-label" style="margin-top:6px; font-size:8px; font-weight:bold; color:var(--aoe-bronze);">Español</div>
+        <div class="collected-row" id="collected-es"></div>
+        <div class="collected-label" style="margin-top:10px; font-size:8px; font-weight:bold; color:var(--aoe-bronze);">Latín</div>
+        <div class="collected-row" id="collected-la"></div>
+      </div>
+
+      <button class="btn-aoe" id="fr-next-btn" onclick="nextStation()" style="width:100%; max-width:280px; margin-top:10px;"></button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PANTALLA DE VICTORIA FINAL
+  ══════════════════════════════ -->
+  <div class="screen" id="screen-final">
+    <div class="header-band">
+      <div class="title">Victoria Magna</div>
+    </div>
+    <div class="final-body">
+      <div class="final-icon">🏆</div>
+      <div class="final-title">¡Campaña Concluida!</div>
+      <div class="divider"></div>
+
+      <div class="word-reveal">
+        <div class="word-reveal-label">La palabra descifrada del secreto es</div>
+        <div class="word-big">Medievo</div>
+        <div class="word-latin">Medium Aevum</div>
+      </div>
+
+      <div class="meaning-block">
+        <div class="meaning-title">¿Qué significa?</div>
+        <div class="meaning-row"><strong>MEDIUM</strong> — medio, intermedio, central</div>
+        <div class="meaning-row"><strong>AEVUM</strong> — era, época, tiempo</div>
+        <div class="meaning-row" style="margin-top:6px; font-style:italic">La "era intermedia" entre la Antigüedad clásica y el Renacimiento.</div>
+      </div>
+
+      <div style="font-family:'Cinzel',serif; font-size:16px; color:var(--aoe-crimson); font-weight:bold; text-shadow: 1px 1px 0px white;">
+        Puntaje Total de Honor: <span id="final-score-val">0</span> / 1200 pts
+      </div>
+
+      <div class="final-desc">Has completado el viaje desde la Rosa de los Vientos hasta los feudos medievales. El Medievo tomó forma en los castillos, la caída de Roma y las alianzas de vasallaje.</div>
+
+      <div class="divider"></div>
+      <div style="font-size:14px; color:var(--aoe-ink); font-style:italic; max-width:320px; font-weight:bold;">
+        Pregunta final para la clase: Si <em>Medium Aevum</em> significa "era intermedia"... ¿intermedia entre qué y qué épocas?
+      </div>
+
+      <button class="btn-aoe btn-aoe-secondary" onclick="restart()" style="margin-top:10px; font-size:12px; padding:10px 20px;">↩ Jugar de nuevo</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const PASSWORD = 'Aprobar2026';
+let isTeacher = false;
+let currentStation = 0;
+let currentQuestion = 0;
+let answered = false;
+let firstTry = true; 
+let totalScore = 0;
+
+const stations = [
+  {
+    number: 'Estación 1 de 4',
+    name: 'La Rosa de los Vientos',
+    fragmentES: ['M','E'],
+    fragmentLA: ['M','E'],
+    fragmentDesc: '¡Victoria en los Vientos! Todo explorador comienza orientándose antes de marchar.',
+    questions: [
+      {
+        text: 'Si estás mirando hacia el Norte, ¿qué punto cardinal queda a tu espalda?',
+        options: ['Este','Oeste','Sur','Noreste'],
+        correct: 2,
+        feedback: '¡Correcto! Al mirar al Norte, el Sur queda exactamente detrás de ti.'
+      },
+      {
+        text: 'La Rosa de los Vientos tiene 4 puntos cardinales y 4 puntos colaterales. ¿Cuáles son los 4 puntos colaterales?',
+        options: ['Norte, Sur, Este, Oeste','Noreste, Noroeste, Sureste, Suroeste','Nornoreste, Nornoroeste, Sursureste, Sursuroeste','Estenoreste, Oestenoroeste, Estesureste, Oestesuroeste'],
+        correct: 1,
+        feedback: '¡Correcto! Los puntos colaterales son NE, NO, SE y SO — los cuatro puntos diagonales de la rosa.'
+      },
+      {
+        text: 'Los romanos llamaban "Mare Nostrum" a un mar que consideraban el centro de su mundo. ¿Cuál era ese mar?',
+        options: ['Mar Rojo','Mar Negro','Océano Atlántico','Mar Mediterráneo'],
+        correct: 3,
+        feedback: '¡Correcto! "Mare Nostrum" significa "nuestro mar" en latín. Los romanos controlaban todo el Mar Mediterráneo.'
+      }
+    ]
+  },
+  {
+    number: 'Estación 2 de 4',
+    name: 'El Imperio Romano y su caída',
+    fragmentES: ['D','I','E'],
+    fragmentLA: ['D','I','U','M'],
+    fragmentDesc: '¡Cimientos conquistados! El centro de la palabra, como Roma era el centro del mundo conocido.',
+    questions: [
+      {
+        text: '¿En qué año cae oficialmente el Imperio Romano de Occidente?',
+        options: ['395 d.C.','410 d.C.','476 d.C.','527 d.C.'],
+        correct: 2,
+        feedback: '¡Correcto! En el 476 d.C. Rómulo Augústulo fue destronado por el caudillo bárbaro Odoacro.'
+      },
+      {
+        text: '¿Cuál de estas opciones corresponde a una causa interna de la caída del Imperio Romano?',
+        options: ['La invención de la pólvora por los chinos','La corrupción política y la devaluación de la moneda','La expansión del Islam por el norte de África','La construcción de la Gran Muralla China'],
+        correct: 1,
+        feedback: '¡Correcto! La corrupción y la crisis económica debilitaron Roma desde adentro, mucho antes de que llegaran los bárbaros.'
+      },
+      {
+        text: '¿Cuál de las dos partes del Imperio Romano sobrevivió casi 1000 años más tras la caída de Occidente?',
+        options: ['El Imperio Romano de Occidente, con capital en Roma','El Imperio Carolingio, con capital en Aquisgrán','El Imperio Persa, con capital en Persépolis','El Imperio Romano de Oriente o Bizancio, con capital en Constantinopla'],
+        correct: 3,
+        feedback: '¡Correcto! Bizancio sobrevivió hasta 1453 d.C., casi mil años después de la caída de Roma.'
+      }
+    ]
+  },
+  {
+    number: 'Estación 3 de 4',
+    name: 'Los pueblos bárbaros',
+    fragmentES: ['V','O'],
+    fragmentLA: ['A','E'],
+    fragmentDesc: '¡Letras bárbaras recuperadas! Las letras finales en español, y el comienzo de AEVUM en latín.',
+    questions: [
+      {
+        text: '¿Qué significaba originalmente la palabra "bárbaro" para griegos y romanos?',
+        options: ['Guerrero valiente e invencible','Enemigo declarado del Imperio','Extranjero que no hablaba griego ni latín','Esclavo capturado en batalla'],
+        correct: 2,
+        feedback: '¡Correcto! "Bárbaro" venía del griego y significaba "el que balbuce", es decir, quien no hablaba su lengua.'
+      },
+      {
+        text: '¿Qué pueblo bárbaro venía del este asiático y fue liderado por Atila?',
+        options: ['Visigodos','Francos','Ostrogodos','Hunos'],
+        correct: 3,
+        feedback: '¡Correcto! Los Hunos venían de Asia Central. Su avance empujó a otros pueblos hacia las fronteras romanas.'
+      },
+      {
+        text: '¿Cuál es un ejemplo de algo que los pueblos bárbaros conservaron o adoptaron de la cultura romana?',
+        options: ['Abandonaron completamente el latín y crearon nuevas lenguas desde cero','Destruyeron todos los textos romanos para borrar su memoria','Adoptaron el cristianismo y conservaron el latín como lengua de la Iglesia','Rechazaron las leyes romanas y gobernaron sin ningún orden jurídico'],
+        correct: 2,
+        feedback: '¡Correcto! Los pueblos bárbaros no destruyeron todo — adoptaron el cristianismo, el latín y muchas leyes romanas.'
+      }
+    ]
+  },
+  {
+    number: 'Estación 4 de 4',
+    name: 'El Feudalismo',
+    fragmentES: [], 
+    fragmentLA: ['V','U','M'],
+    fragmentDesc: '¡Feudo completado! El feudalismo fue la estructura social y económica que dio forma a la Edad Media.',
+    questions: [
+      {
+        text: '¿Qué recibía el vasallo a cambio de su lealtad y servicio militar al señor feudal?',
+        options: ['Oro y esclavos','Un título nobiliario hereditario','Participación en las cruzadas','Tierras y protección'],
+        correct: 3,
+        feedback: '¡Correcto! El vasallo recibía un feudo —tierras— y protección a cambio de lealtad y servicio militar.'
+      },
+      {
+        text: '¿Cuál es el orden correcto de mayor a menor poder en la pirámide feudal?',
+        options: ['Vasallo — Rey — Siervo — Clero — Señor feudal','Rey — Clero y Nobleza — Vasallos — Siervos','Siervo — Vasallo — Señor feudal — Clero — Rey','Clero — Siervos — Rey — Vasallos — Señor feudal'],
+        correct: 1, // MEJORA CRÍTICA: Se verifica que el índice 1 coincida con la jerarquía real
+        feedback: '¡Correcto! El Rey estaba en la cima, seguido del Clero y la Nobleza, luego los Vasallos y finalmente los Siervos en la base.'
+      },
+      {
+        text: 'Une todos los fragmentos obtenidos. ¿Qué expresión latina de la que proviene "Medievo" completamos hoy?',
+        options: ['MAGNUS REX — significa "el gran rey"','BELLUM ROMANUM — significa "guerra romana"','TEMPUS FUGIT — significa "el tiempo huye"','MEDIUM AEVUM — significa "era intermedia" o "época del medio"'],
+        correct: 3,
+        feedback: '¡Lo lograron! MEDIUM AEVUM es la expresión latina de la que viene MEDIEVO.'
+      }
+    ]
+  }
+];
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  
+  const hud = document.getElementById('game-hud');
+  if (id === 'screen-station' || id === 'screen-fragment') {
+    hud.style.display = 'flex';
+  } else {
+    hud.style.display = 'none';
+  }
+  window.scrollTo(0,0);
+}
+
+function goSplash() { show('screen-splash'); }
+
+function updateHUD() {
+  document.getElementById('hud-score-val').textContent = totalScore;
+  for (let i = 0; i < 4; i++) {
+    const shield = document.getElementById(`hud-dot-${i}`);
+    if (i < currentStation) {
+      shield.className = 'hud-shield earned';
+    } else {
+      shield.className = 'hud-shield';
+    }
+  }
+}
+
+function startStudent() {
+  isTeacher = false;
+  document.body.classList.remove('teacher-mode');
+  currentStation = 0;
+  currentQuestion = 0;
+  totalScore = 0;
+  updateHUD();
+  loadStation();
+}
+
+function showPassword() { 
+  show('screen-pwd'); 
+  document.getElementById('pwd-input').value = ''; 
+  document.getElementById('pwd-error').classList.remove('visible'); 
+}
+
+function checkPwd() {
+  const val = document.getElementById('pwd-input').value;
+  if (val === PASSWORD) {
+    isTeacher = true;
+    document.body.classList.add('teacher-mode');
+    currentStation = 0;
+    currentQuestion = 0;
+    totalScore = 0;
+    updateHUD();
+    loadStation();
+  } else {
+    document.getElementById('pwd-error').classList.add('visible');
+  }
+}
+
+function loadStation() {
+  show('screen-station');
+  updateHUD();
+  const st = stations[currentStation];
+  document.getElementById('st-number').textContent = st.number;
+  document.getElementById('st-name').textContent = st.name;
+
+  const prog = document.getElementById('st-progress');
+  prog.innerHTML = '';
+  stations.forEach((s, i) => {
+    const d = document.createElement('div');
+    d.className = 'prog-dot' + (i < currentStation ? ' done' : i === currentStation ? ' active' : '');
+    prog.appendChild(d);
+  });
+
+  renderQuestion(0);
+}
+
+function renderQuestion(qIndex) {
+  currentQuestion = qIndex;
+  answered = false;
+  firstTry = true; 
+  const st = stations[currentStation];
+  const body = document.getElementById('station-body');
+  body.innerHTML = '';
+
+  st.questions.forEach((q, qi) => {
+    const block = document.createElement('div');
+    block.className = 'question-block' + (qi === qIndex ? ' active' : '');
+    block.id = 'qblock-' + qi;
+
+    const letters = ['A','B','C','D'];
+    const teacherNote = isTeacher ? '<div class="teacher-hint">✓ Respuesta correcta</div>' : '';
+
+    block.innerHTML = `
+      <div class="q-counter">Reto ${qi+1} de ${st.questions.length}</div>
+      <div class="q-text">${q.text}</div>
+      <div class="options">
+        ${q.options.map((opt, oi) => `
+          <button class="option-btn${isTeacher && oi===q.correct ? ' is-correct' : ''}" onclick="selectOption(${qi},${oi})" id="opt-${qi}-${oi}">
+            <span class="option-letter">${letters[oi]}</span>
+            <div><span class="option-text">${opt}</span>${isTeacher && oi===q.correct ? teacherNote : ''}</div>
+          </button>
+        `).join('')}
+      </div>
+      <div class="feedback-block" id="fb-${qi}"></div>
+      <button class="btn-aoe next-btn" id="next-${qi}" onclick="onNext(${qi})">${qi < st.questions.length-1 ? 'Siguiente Reto ⚔️' : 'Reclamar Recompensa 🏆'}</button>
+    `;
+    body.appendChild(block);
+  });
+}
+
+function selectOption(qi, oi) {
+  if (answered) return;
+  const st = stations[currentStation];
+  const q = st.questions[qi];
+  const selectedBtn = document.getElementById(`opt-${qi}-${oi}`);
+
+  if (oi === q.correct) {
+    answered = true;
+    selectedBtn.classList.add('correct');
+    
+    // Deshabilitar clics en las demás opciones una vez ganada
+    q.options.forEach((_, i) => {
+      document.getElementById(`opt-${qi}-${i}`).onclick = null;
+    });
+
+    // Puntuación únicamente al primer intento
+    if (firstTry) {
+      totalScore += 100;
+      updateHUD();
+    }
+
+    const fb = document.getElementById(`fb-${qi}`);
+    fb.className = 'feedback-block correct-fb visible';
+    fb.innerHTML = firstTry 
+      ? `⭐ <strong>¡Victoria Perfecta! +100 Honor.</strong> ${q.feedback}` 
+      : `🛡️ <strong>Reto resuelto.</strong> ${q.feedback}`;
+    
+    document.getElementById(`next-${qi}`).classList.add('visible');
+
+  } else {
+    selectedBtn.classList.add('wrong');
+    selectedBtn.onclick = null; 
+    firstTry = false; 
+
+    const fb = document.getElementById(`fb-${qi}`);
+    fb.className = 'feedback-block wrong-fb visible';
+    fb.innerHTML = `❌ <strong>Esa opción no es correcta.</strong> El escudo defensor se ha agrietado. ¡Prueba otra opción!`;
+  }
+}
+
+function onNext(qi) {
+  const st = stations[currentStation];
+  if (qi < st.questions.length - 1) {
+    document.getElementById(`qblock-${qi}`).classList.remove('active');
+    document.getElementById(`qblock-${qi+1}`).classList.add('active');
+    answered = false;
+    firstTry = true;
+    window.scrollTo(0,0);
+  } else {
+    showFragment();
+  }
+}
+
+function showFragment() {
+  show('screen-fragment');
+  updateHUD();
+  const st = stations[currentStation];
+
+  document.getElementById('fr-desc').textContent = st.fragmentDesc;
+
+  // Renderizar fragmentos ganados en esta estación
+  const esCont = document.getElementById('fr-es-tiles');
+  esCont.innerHTML = '';
+  if (st.fragmentES.length === 0) {
+    esCont.innerHTML = '<span style="font-size:13px; color:var(--aoe-bronze); font-style:italic;">¡Victoria! Sin fragmentos del alfabeto castellano en esta fase.</span>';
+  } else {
+    st.fragmentES.forEach(l => {
+      const t = document.createElement('div');
+      t.className = 'fragment-tile';
+      t.textContent = l;
+      esCont.appendChild(t);
+    });
+  }
+
+  const laCont = document.getElementById('fr-la-tiles');
+  laCont.innerHTML = '';
+  st.fragmentLA.forEach(l => {
+    const t = document.createElement('div');
+    t.className = 'fragment-tile';
+    t.textContent = l;
+    laCont.appendChild(t);
+  });
+
+  // MEJORA CRÍTICA: Se ocultan los fragmentos no conquistados bajo un escudo interrogante
+  const allES = ['ME','DIE','VO'];
+  const allLA = ['ME','DIUM','AE','VUM'];
+
+  const cesEl = document.getElementById('collected-es');
+  cesEl.innerHTML = '';
+  allES.forEach((f, i) => {
+    const chip = document.createElement('div');
+    let unlocked = false;
+    if (i === 0 && currentStation >= 0) unlocked = true; // Estación 1 da ME
+    if (i === 1 && currentStation >= 1) unlocked = true; // Estación 2 da DIE
+    if (i === 2 && currentStation >= 2) unlocked = true; // Estación 3 da VO
+
+    if (unlocked) {
+      chip.className = 'fragment-tile';
+      chip.textContent = f;
+    } else {
+      chip.className = 'fragment-tile hidden-box';
+      chip.textContent = '?'; 
+    }
+    cesEl.appendChild(chip);
+  });
+
+  const claEl = document.getElementById('collected-la');
+  claEl.innerHTML = '';
+  allLA.forEach((f, i) => {
+    const chip = document.createElement('div');
+    let unlocked = false;
+    if (i === 0 && currentStation >= 0) unlocked = true; // Estación 1 da ME
+    if (i === 1 && currentStation >= 1) unlocked = true; // Estación 2 da DIUM
+    if (i === 2 && currentStation >= 2) unlocked = true; // Estación 3 da AE
+    if (i === 3 && currentStation >= 3) unlocked = true; // Estación 4 da VUM
+
+    if (unlocked) {
+      chip.className = 'fragment-tile';
+      chip.textContent = f;
+    } else {
+      chip.className = 'fragment-tile hidden-box';
+      chip.textContent = '?'; 
+    }
+    claEl.appendChild(chip);
+  });
+
+  const nextBtn = document.getElementById('fr-next-btn');
+  if (currentStation < stations.length - 1) {
+    nextBtn.innerHTML = 'Marchar a Siguiente Estación ⚔️';
+  } else {
+    nextBtn.innerHTML = 'Descifrar el Pergamino Sagrado 📜';
+  }
+}
+
+function nextStation() {
+  currentStation++;
+  if (currentStation >= stations.length) {
+    document.getElementById('final-score-val').textContent = totalScore;
+    show('screen-final');
+  } else {
+    loadStation();
+  }
+}
+
+function restart() {
+  currentStation = 0;
+  currentQuestion = 0;
+  totalScore = 0;
+  isTeacher = false;
+  document.body.classList.remove('teacher-mode');
+  show('screen-splash');
+}
+</script>
+</body>
+</html>
